@@ -1,0 +1,49 @@
+name: hse-etl-13
+
+x-runtime: &runtime
+  image: ${COMPOSE_PROJECT_NAME:-hse-etl-13}-runtime
+  pull_policy: never
+
+services:
+  airflow:
+    <<: *runtime
+    build: .
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+    ports:
+      - "127.0.0.1:${LAB_PORT:-8080}:8080"
+      - "127.0.0.1:${SPARK_APP_PORT:-4040}:4040"
+    volumes:
+      - airflow_home:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+      - ./jobs:/lab/jobs:ro
+      - ./fixtures:/lab/fixtures:ro
+      - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - lab_data:/lab/data
+
+  spark-master:
+    <<: *runtime
+    init: true
+    entrypoint: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    command: ["--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    ports:
+      - "127.0.0.1:${SPARK_MASTER_PORT:-8082}:8080"
+
+  spark-worker:
+    <<: *runtime
+    init: true
+    hostname: spark-worker
+    depends_on:
+      - spark-master
+    entrypoint: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker"]
+    command: ["--host", "spark-worker", "--cores", "2", "--memory", "1g", "--work-dir", "/tmp/spark-work", "spark://spark-master:7077"]
+    volumes:
+      - lab_data:/lab/data
+
+volumes:
+  airflow_home:
+  lab_data:

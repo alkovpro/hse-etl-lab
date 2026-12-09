@@ -1,0 +1,3 @@
+event_id,event_time,city,kind,amount_kop
+P3,2026-06-02T00:00:00Z,Казань,payment,35000
+R1,2026-06-02T09:00:00Z,Москва,refund,10000

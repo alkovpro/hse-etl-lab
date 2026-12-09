@@ -1,0 +1,4 @@
+event_id,event_time,city,kind,amount_kop
+P1,2026-06-01T10:00:00Z,Москва,payment,100000
+P1,2026-06-01T10:00:00Z,Москва,payment,100000
+P2,2026-06-01T23:59:58Z,Казань,payment,60000
