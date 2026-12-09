@@ -19,5 +19,5 @@ with DAG(
         bash_command='python /lab/jobs/control.py check "$DAY"',
         env=day, append_env=True,
     )
-    # Добавьте spark_stage и publish_checked. Команды есть в тексте семинара.
+    # Добавьте spark_stage и publish_checked. Команды есть в разделе README «Соберите отчёт».
     # Соедините задачи в порядке готовности данных.

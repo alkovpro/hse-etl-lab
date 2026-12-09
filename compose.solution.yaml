@@ -1,0 +1,5 @@
+services:
+  airflow:
+    volumes:
+      - ./solution/daily_receipts.py:/opt/airflow/dags/daily_receipts.py:ro
+      - ./solution/metrics.py:/lab/jobs/metrics.py:ro
